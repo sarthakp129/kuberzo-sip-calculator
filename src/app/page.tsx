@@ -70,28 +70,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 -mt-14 pb-12 space-y-5">
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 -mt-14 pb-12">
           <SipCalculator />
-
-          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_6px_24px_-12px_rgba(11,31,51,0.08)] px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
-            <p className="leading-relaxed">
-              <span className="font-semibold text-[#0B1F33]">Formula (monthly SIP, beginning of month):</span>{" "}
-              <code className="font-mono text-[#0B1F33] bg-[#F3F8FE] border border-blue-100 px-1.5 py-0.5 rounded">
-                FV = P × [((1 + r)ⁿ − 1) / r] × (1 + r)
-              </code>
-            </p>
-            <p className="shrink-0">r = annual rate / 1200 · n = years × 12</p>
-          </div>
         </div>
       </main>
-
-      <footer className="bg-[#0B1F33] text-slate-200 border-t border-white/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-xs leading-relaxed">
-          <p className="max-w-2xl text-slate-300">
-            Illustrative estimates assuming constant monthly compounding. Mutual fund investments are subject to market risks; returns are not guaranteed.
-          </p>
-        </div>
-      </footer>
     </>
   );
 }

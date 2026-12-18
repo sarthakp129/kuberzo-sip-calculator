@@ -21,6 +21,87 @@ body {
   }
 }
 
+/* Crisp readable financial numerals across headings, cards, inputs, and tables */
+.num-readable {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.005em;
+}
+
+/* Entrance, ambient glow, chart bar, and view-switch animations (GPU transform/opacity only) */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-24px, 14px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-fade-up {
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-glow-drift {
+  animation: glow-drift 10s ease-in-out infinite alternate;
+}
+
+.anim-bar-rise {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-panel-fade {
+  animation: panel-fade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* 44px touch-target range slider with a crisp 6px filled track */
 .sip-slider {
   -webkit-appearance: none;
@@ -107,6 +188,19 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .anim-fade-up,
+  .anim-glow-drift,
+  .anim-bar-rise,
+  .anim-panel-fade {
+    animation: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
   .sip-slider::-webkit-slider-thumb,
   .sip-slider::-moz-range-thumb,
   .sip-arc {

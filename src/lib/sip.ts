@@ -53,6 +53,10 @@ const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
+const inrNumberFormatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 2,
+});
+
 function parseStrict(raw: string, pattern: RegExp, stripCommas = false): number | null {
   const cleaned = (stripCommas ? raw.replace(/,/g, "") : raw).trim();
   if (!cleaned || !pattern.test(cleaned)) return null;
@@ -132,6 +136,18 @@ export function calculateSipSchedule(input: SipInput): SipYearRow[] {
 
 export function formatINR(amount: number): string {
   return inrFormatter.format(amount);
+}
+
+export function formatIndianNumber(value: number): string {
+  return inrNumberFormatter.format(value);
+}
+
+export function formatReadableINR(amount: number): string {
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? "-" : "";
+  if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(2)} Crore`;
+  if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(2)} Lakh`;
+  return formatINR(amount);
 }
 
 export function formatCompactINR(amount: number): string {

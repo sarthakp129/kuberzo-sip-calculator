@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { GrowthProjection } from "@/components/GrowthProjection";
+import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
 import {
   DEFAULT_SIP_RAW,
   SIP_AMOUNT_PRESETS,
@@ -9,11 +10,18 @@ import {
   calculateSip,
   calculateSipSchedule,
   formatCompactINR,
+  formatIndianNumber,
   formatINR,
+  formatReadableINR,
   validateSipInputs,
   type SipField,
   type SipRawInputs,
 } from "@/lib/sip";
+
+const INITIAL_RAW: SipRawInputs = {
+  ...DEFAULT_SIP_RAW,
+  monthlyAmount: formatIndianNumber(SIP_LIMITS.monthlyAmount.default),
+};
 
 const DONUT_RADIUS = 72;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
@@ -47,7 +55,9 @@ interface FieldControlProps {
   sliderFallback: number;
   minCaption: string;
   maxCaption: string;
+  formatOnBlur?: boolean;
   onChange: (next: string) => void;
+  onSliderChange?: (next: string) => void;
 }
 
 function FieldControl({
@@ -64,10 +74,28 @@ function FieldControl({
   sliderFallback,
   minCaption,
   maxCaption,
+  formatOnBlur = false,
   onChange,
+  onSliderChange,
 }: FieldControlProps) {
   const sliderVal = clampSlider(value, sliderMin, sliderMax, sliderFallback);
   const msgId = `${id}-msg`;
+
+  const handleFocus = () => {
+    if (!formatOnBlur) return;
+    const stripped = value.replace(/,/g, "");
+    if (stripped !== value) onChange(stripped);
+  };
+
+  const handleBlur = () => {
+    if (!formatOnBlur) return;
+    const cleaned = value.replace(/,/g, "").trim();
+    if (!cleaned) return;
+    const parsed = Number(cleaned);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      onChange(formatIndianNumber(parsed));
+    }
+  };
 
   return (
     <div className="space-y-1">
@@ -76,14 +104,14 @@ function FieldControl({
           {label}
         </label>
         <div
-          className={`flex min-h-11 items-center rounded-xl border bg-slate-50 px-3 transition-colors focus-within:bg-white focus-within:ring-2 ${
+          className={`flex min-h-11 items-center rounded-xl border bg-slate-50 px-3.5 transition-colors focus-within:bg-white focus-within:ring-2 ${
             error
               ? "border-red-500 focus-within:border-red-600 focus-within:ring-red-100"
               : "border-slate-300 focus-within:border-blue-600 focus-within:ring-blue-100"
           }`}
         >
           {prefix && (
-            <span className="mr-1 text-sm font-semibold text-slate-600 select-none">
+            <span className="mr-1.5 text-sm font-semibold text-slate-600 select-none">
               {prefix}
             </span>
           )}
@@ -93,9 +121,11 @@ function FieldControl({
             inputMode={inputMode}
             value={value}
             onChange={(e) => onChange(e.target.value)}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
             aria-invalid={Boolean(error)}
             aria-describedby={msgId}
-            className="w-24 sm:w-28 bg-transparent text-right text-base font-bold tabular-nums text-[#0B1F33] outline-none"
+            className="w-28 sm:w-32 bg-transparent text-right text-base font-bold num-readable text-[#0B1F33] outline-none"
           />
           {suffix && (
             <span className="ml-1.5 text-sm font-medium text-slate-600 select-none whitespace-nowrap">
@@ -111,7 +141,7 @@ function FieldControl({
         max={sliderMax}
         step={sliderStep}
         value={sliderVal}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => (onSliderChange ? onSliderChange(e.target.value) : onChange(e.target.value))}
         aria-label={`${label} slider`}
         style={progressStyle(sliderVal, sliderMin, sliderMax)}
         className="sip-slider"
@@ -137,7 +167,7 @@ function FieldControl({
             {error}
           </p>
         ) : (
-          <div className="flex justify-between text-slate-600">
+          <div className="flex justify-between text-slate-600 num-readable">
             <span>{minCaption}</span>
             <span>{maxCaption}</span>
           </div>
@@ -148,16 +178,21 @@ function FieldControl({
 }
 
 export function SipCalculator() {
-  const [inputs, setInputs] = useState<SipRawInputs>(DEFAULT_SIP_RAW);
+  const [inputs, setInputs] = useState<SipRawInputs>(INITIAL_RAW);
 
   const { values, errors } = validateSipInputs(inputs);
   const result = values ? calculateSip(values) : null;
   const schedule = values ? calculateSipSchedule(values) : null;
 
+  // Smoothly animated rupee counters that respect prefers-reduced-motion.
+  const animTotal = useAnimatedNumber(result?.totalValue ?? 0);
+  const animInvested = useAnimatedNumber(result?.totalInvestment ?? 0);
+  const animReturns = useAnimatedNumber(result?.estimatedReturns ?? 0);
+
   const isModified =
-    inputs.monthlyAmount !== DEFAULT_SIP_RAW.monthlyAmount ||
-    inputs.annualReturn !== DEFAULT_SIP_RAW.annualReturn ||
-    inputs.years !== DEFAULT_SIP_RAW.years;
+    inputs.monthlyAmount.replace(/,/g, "").trim() !== String(SIP_LIMITS.monthlyAmount.default) ||
+    inputs.annualReturn.trim() !== String(SIP_LIMITS.annualReturn.default) ||
+    inputs.years.trim() !== String(SIP_LIMITS.years.default);
 
   const updateField = (field: SipField, next: string) => {
     setInputs((prev) => ({ ...prev, [field]: next }));
@@ -175,7 +210,8 @@ export function SipCalculator() {
       <section
         id="calculator"
         aria-label="SIP Calculator"
-        className="scroll-mt-20 bg-white rounded-3xl border border-slate-200/70 shadow-[0_16px_48px_-18px_rgba(11,31,51,0.18)] overflow-hidden"
+        style={{ animationDelay: "180ms" }}
+        className="anim-fade-up scroll-mt-20 bg-white rounded-3xl border border-slate-200/70 shadow-[0_16px_48px_-18px_rgba(11,31,51,0.18)] overflow-hidden"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Inputs column */}
@@ -213,8 +249,8 @@ export function SipCalculator() {
               {isModified && (
                 <button
                   type="button"
-                  onClick={() => setInputs(DEFAULT_SIP_RAW)}
-                  className="shrink-0 min-h-9 rounded-lg px-2.5 text-xs font-semibold text-blue-700 hover:bg-[#F3F8FE] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  onClick={() => setInputs(INITIAL_RAW)}
+                  className="shrink-0 min-h-9 rounded-lg px-2.5 text-xs font-semibold text-blue-700 hover:bg-[#F3F8FE] active:scale-[0.97] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   Reset
                 </button>
@@ -235,8 +271,10 @@ export function SipCalculator() {
                   sliderStep={SIP_LIMITS.monthlyAmount.step}
                   sliderFallback={SIP_LIMITS.monthlyAmount.default}
                   minCaption="₹500"
-                  maxCaption="₹2L slider (max ₹1 Cr)"
+                  maxCaption="₹2,00,000 slider (max ₹1 Cr)"
+                  formatOnBlur
                   onChange={(v) => updateField("monthlyAmount", v)}
+                  onSliderChange={(v) => updateField("monthlyAmount", formatIndianNumber(Number(v)))}
                 />
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Quick monthly amounts">
                   {SIP_AMOUNT_PRESETS.map((amount) => {
@@ -245,9 +283,9 @@ export function SipCalculator() {
                       <button
                         key={amount}
                         type="button"
-                        onClick={() => updateField("monthlyAmount", String(amount))}
+                        onClick={() => updateField("monthlyAmount", formatIndianNumber(amount))}
                         aria-pressed={active}
-                        className={`min-h-8 rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                        className={`min-h-8 rounded-full px-3 text-xs font-semibold transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 num-readable ${
                           active
                             ? "bg-blue-600 text-white shadow-sm"
                             : "bg-[#F3F8FE] text-[#0B1F33] border border-blue-100 hover:bg-blue-100/70"
@@ -298,7 +336,7 @@ export function SipCalculator() {
           <div className="lg:col-span-6 bg-[#F4F7FB] border-t lg:border-t-0 lg:border-l border-slate-200/80 p-5 sm:p-8 lg:p-9 flex flex-col justify-between gap-5">
             <p className="sr-only" role="status" aria-atomic="true">
               {result
-                ? `Total estimated value ${formatINR(result.totalValue)}, from ${formatINR(result.totalInvestment)} invested and ${formatINR(result.estimatedReturns)} estimated returns.`
+                ? `Total estimated value ${formatINR(result.totalValue)} (${formatReadableINR(result.totalValue)}), from ${formatINR(result.totalInvestment)} invested and ${formatINR(result.estimatedReturns)} estimated returns.`
                 : "Enter valid investment values to calculate returns."}
             </p>
 
@@ -306,57 +344,79 @@ export function SipCalculator() {
             <div className="relative overflow-hidden rounded-2xl bg-[#0B1F33] p-5 sm:p-6 text-white shadow-[0_10px_28px_-12px_rgba(11,31,51,0.45)]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-blue-500/20 blur-2xl"
+                className="anim-glow-drift pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-blue-500/25 blur-2xl"
               />
               <div className="relative flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-blue-300">
                   Total Estimated Value
                 </p>
                 {wealthMultiple && (
-                  <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 tabular-nums whitespace-nowrap">
+                  <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 num-readable whitespace-nowrap">
                     {wealthMultiple}× invested
                   </span>
                 )}
               </div>
-              <p className="relative mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums break-words">
-                {result ? formatINR(result.totalValue) : "—"}
+              <p className="relative mt-2 text-3xl sm:text-[40px] leading-tight font-extrabold text-white num-readable break-words">
+                {result ? formatINR(animTotal) : "—"}
               </p>
-              <p className="relative mt-1 text-xs text-slate-300">
-                {result
-                  ? `After ${result.months} monthly SIPs (${values!.years} ${values!.years === 1 ? "year" : "years"})`
-                  : "Fix the highlighted inputs to see your estimate."}
-              </p>
+              <div className="relative mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                {result ? (
+                  <>
+                    {result.totalValue >= 1e5 && (
+                      <span className="font-semibold text-blue-200 num-readable">
+                        ≈ {formatReadableINR(result.totalValue)}
+                      </span>
+                    )}
+                    <span className="text-slate-300">
+                      {result.totalValue >= 1e5 ? "· " : ""}After {result.months} monthly SIPs ({values!.years}{" "}
+                      {values!.years === 1 ? "year" : "years"})
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-slate-300">Fix the highlighted inputs to see your estimate.</span>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(11,31,51,0.12)] p-4">
+              <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(11,31,51,0.12)] p-4 transition-transform duration-200 hover:-translate-y-0.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB] shrink-0" aria-hidden="true" />
                     Total Investment
                   </span>
-                  <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                  <span className="text-xs font-semibold text-slate-600 num-readable">
                     {result ? `${result.investedShare.toFixed(1)}%` : "—"}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xl font-bold text-[#0B1F33] tabular-nums break-words">
-                  {result ? formatINR(result.totalInvestment) : "—"}
+                <p className="mt-1.5 text-xl font-bold text-[#0B1F33] num-readable break-words">
+                  {result ? formatINR(animInvested) : "—"}
                 </p>
+                {result && result.totalInvestment >= 1e5 && (
+                  <p className="mt-0.5 text-xs font-medium text-slate-600 num-readable">
+                    ≈ {formatReadableINR(result.totalInvestment)}
+                  </p>
+                )}
               </div>
 
-              <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(11,31,51,0.12)] p-4">
+              <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(11,31,51,0.12)] p-4 transition-transform duration-200 hover:-translate-y-0.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                     <span className="h-2.5 w-2.5 rounded-sm bg-[#059669] shrink-0" aria-hidden="true" />
                     Estimated Returns
                   </span>
-                  <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                  <span className="text-xs font-semibold text-slate-600 num-readable">
                     {result ? `${result.returnsShare.toFixed(1)}%` : "—"}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xl font-bold text-emerald-700 tabular-nums break-words">
-                  {result ? formatINR(result.estimatedReturns) : "—"}
+                <p className="mt-1.5 text-xl font-bold text-emerald-700 num-readable break-words">
+                  {result ? formatINR(animReturns) : "—"}
                 </p>
+                {result && result.estimatedReturns >= 1e5 && (
+                  <p className="mt-0.5 text-xs font-medium text-emerald-700/90 num-readable">
+                    ≈ {formatReadableINR(result.estimatedReturns)}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -412,13 +472,13 @@ export function SipCalculator() {
                   <span className="text-[11px] font-medium uppercase tracking-wider text-slate-600">
                     Est. Value
                   </span>
-                  <span className="mt-0.5 text-base font-bold text-[#0B1F33] tabular-nums">
-                    {result ? formatCompactINR(result.totalValue) : "—"}
+                  <span className="mt-0.5 text-base font-bold text-[#0B1F33] num-readable">
+                    {result ? formatCompactINR(animTotal) : "—"}
                   </span>
                 </div>
               </div>
 
-              <p className="text-xs font-medium text-slate-600 tabular-nums text-center">
+              <p className="text-xs font-medium text-slate-600 num-readable text-center">
                 {result
                   ? `Invested ${result.investedShare.toFixed(1)}% · Returns ${result.returnsShare.toFixed(1)}%`
                   : "Chart updates when inputs are valid"}

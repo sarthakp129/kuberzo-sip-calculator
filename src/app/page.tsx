@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { SipCalculator } from "@/components/SipCalculator";
 
 function BrandMark() {
@@ -110,16 +111,22 @@ export default function HomePage() {
         <section className="relative overflow-hidden bg-[#0B1F33] text-white pt-9 pb-20 sm:pt-12 sm:pb-24 px-4 sm:px-6">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_75%_20%,rgba(37,99,235,0.24),transparent_65%),radial-gradient(ellipse_50%_60%_at_15%_80%,rgba(27,74,121,0.38),transparent_70%)]"
+            className="anim-glow-drift pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_75%_20%,rgba(37,99,235,0.24),transparent_65%),radial-gradient(ellipse_50%_60%_at_15%_80%,rgba(27,74,121,0.38),transparent_70%)]"
           />
           <div className="relative max-w-5xl mx-auto">
-            <span className="inline-flex items-center rounded-full border border-blue-400/25 bg-blue-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-blue-300">
+            <span className="anim-fade-up inline-flex items-center rounded-full border border-blue-400/25 bg-blue-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-blue-300">
               Smart Investing Starts Here
             </span>
-            <h1 className="mt-3 text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">
+            <h1
+              style={{ animationDelay: "70ms" }}
+              className="anim-fade-up mt-3 text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight"
+            >
               SIP <span className="text-blue-400">Calculator</span>
             </h1>
-            <p className="mt-2.5 max-w-xl text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p
+              style={{ animationDelay: "130ms" }}
+              className="anim-fade-up mt-2.5 max-w-xl text-sm sm:text-base text-slate-300 leading-relaxed"
+            >
               Plan your Systematic Investment Plan with clarity. Estimate your total investment, returns, and maturity value in real time.
             </p>
           </div>
@@ -129,45 +136,44 @@ export default function HomePage() {
           <SipCalculator />
 
           <section id="insights" aria-labelledby="insights-heading" className="scroll-mt-20">
-            <div className="text-center max-w-xl mx-auto mb-7">
+            <Reveal className="text-center max-w-xl mx-auto mb-7">
               <h2 id="insights-heading" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1F33]">
                 Why Invest Through <span className="text-blue-600">SIP</span>
               </h2>
               <p className="mt-2 text-sm text-slate-600">
                 Simple habits designed for consistent, long-term wealth creation.
               </p>
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {SIP_INSIGHTS.map((item) => (
-                <article
-                  key={item.title}
-                  className="bg-white rounded-3xl border border-slate-200/70 shadow-[0_10px_30px_-16px_rgba(11,31,51,0.12)] p-6 text-center flex flex-col items-center"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3F8FE] border border-blue-100 text-blue-600"
-                  >
-                    <svg
-                      width="22"
-                      height="22"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+              {SIP_INSIGHTS.map((item, idx) => (
+                <Reveal key={item.title} delayMs={idx * 80} className="h-full">
+                  <article className="h-full bg-white rounded-3xl border border-slate-200/70 shadow-[0_10px_30px_-16px_rgba(11,31,51,0.12)] p-6 text-center flex flex-col items-center transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(11,31,51,0.2)] hover:border-blue-100">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3F8FE] border border-blue-100 text-blue-600"
                     >
-                      {item.icon}
-                    </svg>
-                  </span>
-                  <h3 className="mt-4 text-base font-bold text-[#0B1F33] tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
-                </article>
+                      <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {item.icon}
+                      </svg>
+                    </span>
+                    <h3 className="mt-4 text-base font-bold text-[#0B1F33] tracking-tight">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </article>
+                </Reveal>
               ))}
             </div>
           </section>

@@ -5,7 +5,9 @@ import {
   calculateSipSchedule,
   formatAxisINR,
   formatCompactINR,
+  formatIndianNumber,
   formatINR,
+  formatReadableINR,
   validateSipInputs,
 } from "./sip.ts";
 
@@ -79,8 +81,12 @@ test("validates comma-formatted amounts and rejects invalid inputs", () => {
   assert.ok(tooHigh.errors.years);
 });
 
-test("formats INR using Indian numbering, compact, and axis units", () => {
+test("formats INR using Indian numbering, readable, compact, and axis units", () => {
   assert.equal(formatINR(1161695), "₹11,61,695");
+  assert.equal(formatIndianNumber(200000), "2,00,000");
+  assert.equal(formatReadableINR(50000), "₹50,000");
+  assert.equal(formatReadableINR(1161695), "₹11.62 Lakh");
+  assert.equal(formatReadableINR(15600000), "₹1.56 Crore");
   assert.equal(formatCompactINR(50000), "₹50,000");
   assert.equal(formatCompactINR(1161695), "₹11.62 L");
   assert.equal(formatCompactINR(15600000), "₹1.56 Cr");

@@ -86,11 +86,10 @@ export default function HomePage() {
       </main>
 
       <footer className="bg-[#0B1F33] text-slate-200 border-t border-white/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs leading-relaxed">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-xs leading-relaxed">
           <p className="max-w-2xl text-slate-300">
             Illustrative estimates assuming constant monthly compounding. Mutual fund investments are subject to market risks; returns are not guaranteed.
           </p>
-          <p className="font-medium text-slate-200 shrink-0">Kuberzo Assignment</p>
         </div>
       </footer>
     </>

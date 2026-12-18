@@ -160,18 +160,29 @@ export function SipCalculator() {
   return (
     <section
       aria-label="SIP Calculator"
-      className="bg-white rounded-2xl border border-slate-200 shadow-[0_10px_32px_-12px_rgba(11,31,51,0.14)] overflow-hidden"
+      className="bg-white rounded-3xl border border-slate-200/70 shadow-[0_16px_48px_-18px_rgba(11,31,51,0.18)] overflow-hidden"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Inputs column */}
-        <div className="lg:col-span-6 p-5 sm:p-8 space-y-6">
-          <div>
-            <h2 className="text-lg font-bold text-[#0B1F33] tracking-tight">
-              Investment Details
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Type a value or drag a slider to recalculate instantly.
-            </p>
+        <div className="lg:col-span-6 p-5 sm:p-8 lg:p-9 space-y-6">
+          <div className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3F8FE] border border-blue-100 text-blue-600"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 7h6v6" />
+                <path d="m22 7-8.5 8.5-5-5L2 17" />
+              </svg>
+            </span>
+            <div>
+              <h2 className="text-lg font-bold text-[#0B1F33] tracking-tight">
+                Investment <span className="text-blue-600">Details</span>
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Type a value or drag a slider to recalculate instantly.
+              </p>
+            </div>
           </div>
 
           <div className="space-y-5">
@@ -226,7 +237,7 @@ export function SipCalculator() {
         </div>
 
         {/* Results column */}
-        <div className="lg:col-span-6 bg-[#F8FAFC] border-t lg:border-t-0 lg:border-l border-slate-200 p-5 sm:p-8 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-6 bg-[#F4F7FB] border-t lg:border-t-0 lg:border-l border-slate-200/80 p-5 sm:p-8 lg:p-9 flex flex-col justify-between gap-5">
           {/* Single concise atomic announcement instead of reading the entire panel on each tick */}
           <p className="sr-only" role="status" aria-atomic="true">
             {result
@@ -234,29 +245,34 @@ export function SipCalculator() {
               : "Enter valid investment values to calculate returns."}
           </p>
 
-          <div className="rounded-xl bg-[#F3F8FE] border border-blue-200/80 border-l-4 border-l-blue-600 px-5 py-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+          {/* Signature Kuberzo dark navy highlight card */}
+          <div className="relative overflow-hidden rounded-2xl bg-[#0B1F33] p-5 sm:p-6 text-white shadow-[0_10px_28px_-12px_rgba(11,31,51,0.45)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-blue-500/20 blur-2xl"
+            />
+            <div className="relative flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-blue-300">
                 Total Estimated Value
               </p>
               {wealthMultiple && (
-                <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 tabular-nums whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 tabular-nums whitespace-nowrap">
                   {wealthMultiple}× invested
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F33] tabular-nums break-words">
+            <p className="relative mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums break-words">
               {result ? formatINR(result.totalValue) : "—"}
             </p>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="relative mt-1 text-xs text-slate-300">
               {result
                 ? `After ${result.months} monthly SIPs (${values!.years} ${values!.years === 1 ? "year" : "years"})`
                 : "Fix the highlighted inputs to see your estimate."}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white border border-slate-200 p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(11,31,51,0.12)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB] shrink-0" aria-hidden="true" />
@@ -271,7 +287,7 @@ export function SipCalculator() {
               </p>
             </div>
 
-            <div className="rounded-xl bg-white border border-slate-200 p-4">
+            <div className="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_16px_-10px_rgba(11,31,51,0.12)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                   <span className="h-2.5 w-2.5 rounded-sm bg-[#059669] shrink-0" aria-hidden="true" />

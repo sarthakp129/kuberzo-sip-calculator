@@ -21,7 +21,16 @@ export interface SipResult {
   returnsShare: number;
 }
 
+export interface SipYearRow {
+  year: number;
+  invested: number;
+  returns: number;
+  totalValue: number;
+}
+
 export type SipErrors = Partial<Record<SipField, string>>;
+
+export const SIP_AMOUNT_PRESETS = [2500, 5000, 10000, 25000] as const;
 
 export const SIP_LIMITS = {
   monthlyAmount: { min: 100, max: 10_000_000, sliderMin: 500, sliderMax: 200_000, step: 500, default: 5000 },
@@ -107,6 +116,20 @@ export function calculateSip({ monthlyAmount, annualReturn, years }: SipInput): 
   return { months, totalInvestment, estimatedReturns, totalValue, investedShare, returnsShare };
 }
 
+export function calculateSipSchedule(input: SipInput): SipYearRow[] {
+  const rows: SipYearRow[] = [];
+  for (let year = 1; year <= input.years; year += 1) {
+    const r = calculateSip({ ...input, years: year });
+    rows.push({
+      year,
+      invested: r.totalInvestment,
+      returns: r.estimatedReturns,
+      totalValue: r.totalValue,
+    });
+  }
+  return rows;
+}
+
 export function formatINR(amount: number): string {
   return inrFormatter.format(amount);
 }
@@ -117,4 +140,15 @@ export function formatCompactINR(amount: number): string {
   if (abs >= 1e7) return `${sign}₹${(abs / 1e7).toFixed(2)} Cr`;
   if (abs >= 1e5) return `${sign}₹${(abs / 1e5).toFixed(2)} L`;
   return formatINR(amount);
+}
+
+export function formatAxisINR(amount: number): string {
+  if (amount === 0) return "₹0";
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? "-" : "";
+  const trim = (n: number) => n.toFixed(n >= 100 ? 0 : 1).replace(/\.0$/, "");
+  if (abs >= 1e7) return `${sign}₹${trim(abs / 1e7)}Cr`;
+  if (abs >= 1e5) return `${sign}₹${trim(abs / 1e5)}L`;
+  if (abs >= 1e3) return `${sign}₹${trim(abs / 1e3)}k`;
+  return `${sign}₹${Math.round(abs)}`;
 }

@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateSip,
+  calculateSipSchedule,
+  formatAxisINR,
   formatCompactINR,
   formatINR,
   validateSipInputs,
@@ -38,6 +40,21 @@ test("preserves exact rupee sum invariant across varied inputs", () => {
   }
 });
 
+test("builds consistent year-by-year schedule matching final SIP total", () => {
+  const input = { monthlyAmount: 5000, annualReturn: 12, years: 10 };
+  const final = calculateSip(input);
+  const rows = calculateSipSchedule(input);
+  assert.equal(rows.length, 10);
+  for (let i = 0; i < rows.length; i += 1) {
+    assert.equal(rows[i].year, i + 1);
+    assert.equal(rows[i].invested + rows[i].returns, rows[i].totalValue);
+    if (i > 0) assert.ok(rows[i].totalValue > rows[i - 1].totalValue);
+  }
+  assert.equal(rows[9].invested, final.totalInvestment);
+  assert.equal(rows[9].returns, final.estimatedReturns);
+  assert.equal(rows[9].totalValue, final.totalValue);
+});
+
 test("validates comma-formatted amounts and rejects invalid inputs", () => {
   const ok = validateSipInputs({ monthlyAmount: "25,000", annualReturn: "12.5", years: "15" });
   assert.deepEqual(ok.errors, {});
@@ -62,9 +79,13 @@ test("validates comma-formatted amounts and rejects invalid inputs", () => {
   assert.ok(tooHigh.errors.years);
 });
 
-test("formats INR using Indian numbering and compact units", () => {
+test("formats INR using Indian numbering, compact, and axis units", () => {
   assert.equal(formatINR(1161695), "₹11,61,695");
   assert.equal(formatCompactINR(50000), "₹50,000");
   assert.equal(formatCompactINR(1161695), "₹11.62 L");
   assert.equal(formatCompactINR(15600000), "₹1.56 Cr");
+  assert.equal(formatAxisINR(0), "₹0");
+  assert.equal(formatAxisINR(60000), "₹60k");
+  assert.equal(formatAxisINR(1200000), "₹12L");
+  assert.equal(formatAxisINR(15000000), "₹1.5Cr");
 });
